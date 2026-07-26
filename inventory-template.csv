@@ -1,0 +1,4 @@
+SKU,Name,Category,Unit,Cost,Price,Stock,MinStock,Expiry,Supplier
+PARA500,Paracetamol 500 mg,Analgesic,tab,0.80,2.00,100,20,2027-12-31,Sample Supplier
+CET10,Cetirizine 10 mg,Antihistamine,tab,1.20,3.00,80,15,2027-10-31,Sample Supplier
+AMOX500,Amoxicillin 500 mg,Antibiotic,cap,4.00,6.00,50,10,2027-08-31,Sample Supplier

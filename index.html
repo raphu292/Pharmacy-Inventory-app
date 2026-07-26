@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pharmacy Inventory & Sales Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Ong Unson Pharmacy</p>
+      <h1>Pharmacy Inventory & Sales Tracker</h1>
+      <p class="subtext">Track daily sales, stock levels, inventory value, low-stock items, and CSV updates.</p>
+    </div>
+    <div class="header-actions">
+      <button id="exportInventoryBtn" class="btn secondary">Export Inventory CSV</button>
+      <button id="exportSalesBtn" class="btn secondary">Export Sales CSV</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary-grid" aria-label="summary cards">
+      <article class="card summary-card">
+        <span>Total Inventory Cost</span>
+        <strong id="inventoryCostValue">₱0.00</strong>
+        <small>Stock × purchase cost</small>
+      </article>
+      <article class="card summary-card">
+        <span>Total Selling Value</span>
+        <strong id="inventorySellingValue">₱0.00</strong>
+        <small>Stock × selling price</small>
+      </article>
+      <article class="card summary-card">
+        <span>Today's Sales</span>
+        <strong id="todaySalesValue">₱0.00</strong>
+        <small id="todayProfitValue">Profit: ₱0.00</small>
+      </article>
+      <article class="card summary-card">
+        <span>Low Stock Items</span>
+        <strong id="lowStockCount">0</strong>
+        <small>At or below minimum stock</small>
+      </article>
+    </section>
+
+    <section class="grid-two">
+      <article class="card">
+        <div class="card-title-row">
+          <h2>Add / Edit Product</h2>
+          <button id="resetProductFormBtn" class="link-btn">Clear form</button>
+        </div>
+        <form id="productForm" class="form-grid">
+          <label>SKU / Code
+            <input id="sku" required placeholder="AMOX500" />
+          </label>
+          <label>Product Name
+            <input id="name" required placeholder="Amoxicillin 500 mg" />
+          </label>
+          <label>Category
+            <input id="category" placeholder="Antibiotic" />
+          </label>
+          <label>Unit
+            <input id="unit" placeholder="cap / tab / bottle" />
+          </label>
+          <label>Purchase Cost
+            <input id="cost" type="number" min="0" step="0.01" required placeholder="4.00" />
+          </label>
+          <label>Selling Price
+            <input id="price" type="number" min="0" step="0.01" required placeholder="6.00" />
+          </label>
+          <label>Current Stock
+            <input id="stock" type="number" min="0" step="1" required placeholder="100" />
+          </label>
+          <label>Minimum Stock
+            <input id="minStock" type="number" min="0" step="1" placeholder="20" />
+          </label>
+          <label>Expiry Date
+            <input id="expiry" type="date" />
+          </label>
+          <label>Supplier
+            <input id="supplier" placeholder="Supplier name" />
+          </label>
+          <button class="btn primary span-two" type="submit">Save Product</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h2>Record Sale</h2>
+        <form id="saleForm" class="form-grid">
+          <label>Date
+            <input id="saleDate" type="date" required />
+          </label>
+          <label>Product SKU
+            <input id="saleSku" list="skuList" required placeholder="Search code" />
+            <datalist id="skuList"></datalist>
+          </label>
+          <label>Quantity Sold
+            <input id="saleQty" type="number" min="1" step="1" required placeholder="1" />
+          </label>
+          <label>Selling Price Override
+            <input id="salePrice" type="number" min="0" step="0.01" placeholder="Leave blank for product price" />
+          </label>
+          <button class="btn primary span-two" type="submit">Add Sale & Deduct Stock</button>
+        </form>
+
+        <div class="divider"></div>
+        <h3>Daily Report</h3>
+        <div class="inline-controls">
+          <input id="reportDate" type="date" />
+          <button id="exportDailyReportBtn" class="btn secondary">Export Daily Report</button>
+        </div>
+        <div class="mini-stats">
+          <span>Sales: <strong id="reportSales">₱0.00</strong></span>
+          <span>Cost: <strong id="reportCost">₱0.00</strong></span>
+          <span>Profit: <strong id="reportProfit">₱0.00</strong></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>CSV Upload / Update</h2>
+      <div class="csv-grid">
+        <div>
+          <h3>Inventory CSV</h3>
+          <p class="hint">Columns: SKU, Name, Category, Unit, Cost, Price, Stock, MinStock, Expiry, Supplier</p>
+          <select id="inventoryImportMode">
+            <option value="upsert">Update/Add by SKU — stock becomes CSV stock</option>
+            <option value="addStock">Add stock by SKU — stock increases by CSV stock</option>
+            <option value="replace">Replace all inventory</option>
+          </select>
+          <input id="inventoryCsv" type="file" accept=".csv,text/csv" />
+          <button id="downloadInventoryTemplateBtn" class="btn secondary">Download Inventory Template</button>
+        </div>
+        <div>
+          <h3>Sales CSV</h3>
+          <p class="hint">Columns: Date, SKU, Quantity, UnitPrice, Notes. Uploading sales deducts stock.</p>
+          <input id="salesCsv" type="file" accept=".csv,text/csv" />
+          <button id="downloadSalesTemplateBtn" class="btn secondary">Download Sales Template</button>
+        </div>
+      </div>
+      <p id="importStatus" class="status" role="status"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h2>Inventory</h2>
+        <input id="inventorySearch" class="search" placeholder="Search product, SKU, category, supplier..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Stock</th>
+              <th>Cost</th>
+              <th>Price</th>
+              <th>Inventory Cost</th>
+              <th>Expiry</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h2>Sales Log</h2>
+        <button id="clearDataBtn" class="danger-link">Clear all local data</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>SKU</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Sale</th>
+              <th>Cost</th>
+              <th>Profit</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="salesTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Browser-only version. Export CSV backups regularly. Upgrade path: login, cloud database, barcode scanner, multi-branch reports.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
